@@ -21,6 +21,18 @@ FROM deliveries;""",
        ROUND(AVG(d.cost), 2) AS "Цена, руб."
 FROM deliveries AS d JOIN zones AS z ON z.id = d.zone_id
 GROUP BY z.id, z.name ORDER BY COUNT(*) DESC;""",
+    'Дальние и долгие по районам': """SELECT z.name AS "Район",
+       COUNT(d.id) AS "Всего доставок",
+       COUNT(CASE WHEN d.km >= 10 THEN 1 END) AS "Дальние",
+       COUNT(CASE WHEN d.minutes >= 50 THEN 1 END) AS "Долгие",
+       COUNT(CASE WHEN d.km >= 10 AND d.minutes >= 50 THEN 1 END)
+           AS "Дальние и долгие",
+       ROUND(100.0 *
+           COUNT(CASE WHEN d.km >= 10 AND d.minutes >= 50 THEN 1 END) /
+           NULLIF(COUNT(CASE WHEN d.km >= 10 THEN 1 END), 0), 2)
+           AS "Доля долгих среди дальних, %"
+FROM zones AS z LEFT JOIN deliveries AS d ON d.zone_id = z.id
+GROUP BY z.id, z.name ORDER BY z.name;""",
     'Средние значения': """SELECT COUNT(*) AS "Строк", ROUND(AVG(km), 3) AS "Путь, км",
        ROUND(AVG(minutes), 3) AS "Время, мин",
        ROUND(AVG(cost), 3) AS "Цена, руб."
